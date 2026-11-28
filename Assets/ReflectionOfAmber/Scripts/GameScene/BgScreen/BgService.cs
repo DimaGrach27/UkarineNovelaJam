@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using ReflectionOfAmber.Scripts.DebugHelper;
 using ReflectionOfAmber.Scripts.FadeScreen;
 using ReflectionOfAmber.Scripts.GameModelBlock;
 using ReflectionOfAmber.Scripts.GameScene.ScreenPart;
@@ -17,18 +18,28 @@ namespace ReflectionOfAmber.Scripts.GameScene.BgScreen
         private readonly CoroutineHelper _coroutineHelper;
         private readonly BgUiView _bgUiView;
         private readonly FadeService _fadeService;
-        
+#if !GAME_FINAL
+        private DebugHelperService _debugHelperService;
+#endif //!GAME_FINAL
         private AnimationBg _currentAnimation;
         private Coroutine _changeBgRoutine;
         
         [Inject]
         public BgService(GamePlayCanvas gamePlayCanvas, 
             CoroutineHelper coroutineHelper,
-            FadeService fadeService)
+            FadeService fadeService
+#if !GAME_FINAL
+            ,DebugHelperService debugHelperService
+#endif //!GAME_FINAL
+            )
         {
             _bgUiView = gamePlayCanvas.GetComponentInChildren<BgUiView>();
             _coroutineHelper = coroutineHelper;
             _fadeService = fadeService;
+            
+#if !GAME_FINAL
+            _debugHelperService = debugHelperService;
+#endif //!GAME_FINAL
         }
 
         public void Show(BgEnum bgEnum, Action onDoneAnimation)
@@ -50,12 +61,10 @@ namespace ReflectionOfAmber.Scripts.GameScene.BgScreen
                 {
                     _currentAnimation = Object.Instantiate(animationScreen.animationBg, _bgUiView.transform);
                 }
-            
-                _bgUiView.Sprite = GameModel.GetBg(bgEnum);
-                _bgUiView.Visible = true;
-                _currentBg = bgEnum;
-                SaveService.SetCurrentBg(bgEnum);
                 
+                ShowCurrentBg(bgEnum);
+
+                SaveService.SetCurrentBg(bgEnum);
                 return;
             }
             
@@ -94,9 +103,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.BgScreen
                     _currentAnimation = Object.Instantiate(animationScreen.animationBg, _bgUiView.transform);
                 }
             
-                _bgUiView.Sprite = GameModel.GetBg(bgEnum);
-                _bgUiView.Visible = true;
-                _currentBg = bgEnum;
+                ShowCurrentBg(bgEnum);
                 SaveService.SetCurrentBg(bgEnum);
             }
             
@@ -109,6 +116,17 @@ namespace ReflectionOfAmber.Scripts.GameScene.BgScreen
             onDoneAnima?.Invoke();
         }
 
+        private void ShowCurrentBg(BgEnum bgEnum)
+        {
+            _bgUiView.Sprite = GameModel.GetBg(bgEnum);
+            _bgUiView.Visible = true;
+            _currentBg = bgEnum;
+            
+#if !GAME_FINAL
+            _debugHelperService.ShowBgName(GameModel.GetBg(bgEnum));
+#endif //!GAME_FINAL
+        }
+        
         public void Dispose()
         {
             if(_changeBgRoutine != null && _coroutineHelper !=null)

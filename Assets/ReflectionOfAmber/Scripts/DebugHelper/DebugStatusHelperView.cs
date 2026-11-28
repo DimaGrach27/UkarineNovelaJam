@@ -28,11 +28,16 @@ namespace ReflectionOfAmber.Scripts.DebugHelper
 
             for (int i = 0; i < countOfStatus; i++)
             {
-                DebugStatusToggleElement statusToggleElement = Instantiate(debugStatusToggleElement, container);
                 StatusEnum statusEnum = (StatusEnum)i;
+
+                if (statusEnum == StatusEnum.NONE)
+                {
+                    continue;
+                }
+                
+                DebugStatusToggleElement statusToggleElement = Instantiate(debugStatusToggleElement, container);
                 
                 statusToggleElement.Name = statusEnum.ToString();
-                // statusToggleElement.Status = SaveService.GetStatusValue(statusEnum);
                 statusToggleElement.StatusEnum = statusEnum;
                 
                 _statusMap.Add(statusEnum, statusToggleElement);

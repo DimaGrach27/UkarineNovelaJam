@@ -1,5 +1,4 @@
-﻿using System;
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 
 namespace ReflectionOfAmber.Scripts.DebugHelper
@@ -10,6 +9,10 @@ namespace ReflectionOfAmber.Scripts.DebugHelper
         private TextMeshProUGUI debugShowSceneId;
         [SerializeField] 
         private TextMeshProUGUI debugShowPartCount;
+        [SerializeField] 
+        private TextMeshProUGUI debugCurrentBgName;
+        [SerializeField] 
+        private TextMeshProUGUI debugCurrentCharacterName;
         [SerializeField] 
         public DebugOpenSceneService debugOpenSceneService;
 
@@ -31,6 +34,21 @@ namespace ReflectionOfAmber.Scripts.DebugHelper
             part++;
             string show = $"Part: {part:00}";
             debugShowPartCount.text = show;
+        }
+        
+        public void ShowBgName(Sprite bgName)
+        {
+            string bgSpriteName = bgName ? bgName.name : "";
+
+            string show = $"BG: {bgSpriteName}";
+            debugCurrentBgName.text = show;
+        }
+        
+        public void ShowCharacterName(Sprite characterName)
+        {
+            string spriteName = characterName ? characterName.name : "";
+            string show = $"Character: {spriteName}";
+            debugCurrentCharacterName.text = show;
         }
     }
 }

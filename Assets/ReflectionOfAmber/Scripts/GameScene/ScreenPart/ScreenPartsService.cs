@@ -397,6 +397,9 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
                 }
             }
                 
+#if !GAME_FINAL
+            _debugHelperService.ShowCharacterName(_currentPartSo.Image);
+#endif
             _characterService.ShowCharacter(_currentPartSo.Position, _currentPartSo.Image);
 
             string key = $"{_currentScene}_part_{CurrentPart + 1}";
