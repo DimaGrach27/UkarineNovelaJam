@@ -30,7 +30,7 @@ MonoBehaviour:
   screenParts: []
   nextScenes:
   - optionLabel: 
-    scene: {fileID: 11400000, guid: 5c628eedd02daba4a9394b7c324fcbf9, type: 2}
+    scene: {fileID: 11400000, guid: aba3dabf99e10a44b930591ae89eb066, type: 2}
     chooseText: 
     statusDependent:
       enable: 0
