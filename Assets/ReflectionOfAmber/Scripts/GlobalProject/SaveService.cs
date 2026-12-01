@@ -242,6 +242,8 @@ namespace ReflectionOfAmber.Scripts.GlobalProject
          public static string GetScene => SaveFile.currentScene;
          public static int GetPart => SaveFile.currentPart;
 
+         public static event Action<int> CameraFilmChanged;
+
          public static int CameraFilmLeft
          {
              get => SaveFile.filmCount;
@@ -249,6 +251,7 @@ namespace ReflectionOfAmber.Scripts.GlobalProject
              {
                  SaveFile.filmCount = value;
                  SaveJson(PROGRESS_KEY);
+                 CameraFilmChanged?.Invoke(value);
              }
          }
 

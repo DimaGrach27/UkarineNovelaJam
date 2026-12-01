@@ -20,8 +20,8 @@ namespace ReflectionOfAmber.Scripts.GameScene.ChooseWindow.CameraAction
             
             _cameraActionUiView.OnTakePhoto += OnTakePhotoAction;
 
-            _cameraActionUiView.FilmLeft = SaveService.CameraFilmLeft;
-            _cameraActionUiView.IsReadyToTakePhoto = SaveService.CameraFilmLeft > 0;
+            SaveService.CameraFilmChanged += RefreshFilm;
+            RefreshFilm(SaveService.CameraFilmLeft);
         }
 
         public void ChangeVisible(bool isVisible) => _cameraActionUiView.Visible = isVisible;
@@ -34,8 +34,6 @@ namespace ReflectionOfAmber.Scripts.GameScene.ChooseWindow.CameraAction
             
             _cameraActionFlash.CallFlash();
 
-            _cameraActionUiView.FilmLeft = SaveService.CameraFilmLeft;
-            _cameraActionUiView.IsReadyToTakePhoto = SaveService.CameraFilmLeft > 0;
             OnTakePhoto?.Invoke();
         }
         
@@ -47,7 +45,14 @@ namespace ReflectionOfAmber.Scripts.GameScene.ChooseWindow.CameraAction
 
         public void Dispose()
         {
+            SaveService.CameraFilmChanged -= RefreshFilm;
             _cameraActionUiView.OnTakePhoto -= OnTakePhotoAction;
+        }
+
+        private void RefreshFilm(int amount)
+        {
+            _cameraActionUiView.FilmLeft = amount;
+            _cameraActionUiView.IsReadyToTakePhoto = amount > 0;
         }
     }
 }
