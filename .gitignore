@@ -59,3 +59,8 @@ sysinfo.txt
 crashlytics-build.properties
 # Local Unity Editor preferences and window layouts
 /[Uu]ser[Ss]ettings/
+
+# Generated player build identity
+
+/Assets/StreamingAssets/game-build-version.json
+/Assets/StreamingAssets/game-build-version.json.meta
