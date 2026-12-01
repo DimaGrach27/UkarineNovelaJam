@@ -31,11 +31,11 @@ namespace ReflectionOfAmber.Scripts.Editor
                 // Flush edited assets before detecting changes that will ship in this build.
                 AssetDatabase.SaveAssets();
                 var root = Path.GetDirectoryName(Application.dataPath);
-                var commit = Git(root, "rev-parse --verify HEAD").Trim();
+                var commit = GameBuildGit.ReadCommit(root);
                 var previous = File.Exists(StatePath)
                     ? JsonUtility.FromJson<BuildIdentity>(File.ReadAllText(StatePath)) : null;
                 // Capture dirty state before writing build-generated files/settings.
-                var dirty = HasSourceChanges(root);
+                var dirty = GameBuildGit.HasSourceChanges(root);
                 var version = GameVersionPolicy.Next(PlayerSettings.bundleVersion,
                     previous?.version, previous?.commit, commit);
                 var identity = new BuildIdentity { version = version, commit = commit, dirty = dirty };
@@ -55,49 +55,6 @@ namespace ReflectionOfAmber.Scripts.Editor
             }
         }
 
-        private static bool HasSourceChanges(string root)
-        {
-            var status = Git(root, "status --porcelain --untracked-files=normal -- . " +
-                "\":(exclude)ProjectSettings/ProjectSettings.asset\" " +
-                "\":(exclude)ProjectSettings/GameBuildVersion.json\" " +
-                "\":(exclude)Assets/StreamingAssets/game-build-version.json\" " +
-                "\":(exclude)Assets/StreamingAssets/game-build-version.json.meta\" " +
-                "\":(exclude)Assets/StreamingAssets.meta\"");
-            if (!string.IsNullOrWhiteSpace(status))
-                return true;
-            // Ignore only the generated version line, retaining all other PlayerSettings edits.
-            var settingsDiff = Git(root, "diff HEAD --unified=0 -- " + SettingsPath);
-            return settingsDiff.Split('\n').Any(line =>
-                (line.StartsWith("+") && !line.StartsWith("+++")) ||
-                (line.StartsWith("-") && !line.StartsWith("---"))
-                    ? !line.Substring(1).TrimStart().StartsWith("bundleVersion:") : false);
-        }
-
-        private static string Git(string root, string arguments)
-        {
-            using (var process = new Process())
-            {
-                process.StartInfo = new ProcessStartInfo("git", arguments)
-                {
-                    WorkingDirectory = root,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true
-                };
-                process.Start();
-                var output = process.StandardOutput.ReadToEndAsync();
-                var error = process.StandardError.ReadToEndAsync();
-                if (!process.WaitForExit(15000))
-                {
-                    process.Kill();
-                    throw new TimeoutException("Git did not respond within 15 seconds.");
-                }
-                if (process.ExitCode != 0)
-                    throw new InvalidOperationException(error.GetAwaiter().GetResult());
-                return output.GetAwaiter().GetResult();
-            }
-        }
     }
 }
 
