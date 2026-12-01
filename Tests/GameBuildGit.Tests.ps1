@@ -42,3 +42,46 @@ Assert-Dirty $false 'committed content with generated artifacts'
 Set-Content "$fixture/Assets/AddressableAssetsData/AddressableAssetSettings.asset" 'real setting'
 Assert-Dirty $true 'real Addressables settings are not ignored'
 Write-Output "PASS: 8 Git state integration cases. Fixture: $fixture"
+
+# Reproduce build -> version-only commit -> build without another patch increment.
+Add-Type -Path (Join-Path $PSScriptRoot '../Assets/ReflectionOfAmber/Scripts/Editor/GameVersionPolicy.cs')
+Git-Fixture add .
+Git-Fixture -c user.name=Test -c user.email=test@example.invalid commit --quiet -m checkpoint
+$baseline = (& git -C $fixture rev-parse HEAD).Trim()
+function Assert-BuildChanges($expected, $name) {
+    $head = (& git -C $fixture rev-parse HEAD).Trim()
+    $actual = [ReflectionOfAmber.Scripts.Editor.GameBuildGit]::HasBuildChanges($fixture, $baseline, $head)
+    if ($actual -ne $expected) { throw "$name expected build changes=$expected but got $actual" }
+    return $actual
+}
+Assert-BuildChanges $false 'same commit' | Out-Null
+Set-Content "$fixture/ProjectSettings/ProjectSettings.asset" 'bundleVersion: 0.9.93'
+Set-Content "$fixture/ProjectSettings/GameBuildVersion.json" '{"version":"0.9.93"}'
+Git-Fixture add .
+Git-Fixture -c user.name=Test -c user.email=test@example.invalid commit --quiet -m version-only
+$changed = Assert-BuildChanges $false 'version-only commit'
+$next = [ReflectionOfAmber.Scripts.Editor.GameVersionPolicy]::Next('0.9.93', '0.9.93', $changed)
+if ($next -ne '0.9.93') { throw "Version-only commit incremented to $next" }
+Set-Content "$fixture/ProjectSettings/GameBuildVersion.json" '{"version":"0.9.93","commit":"updated"}'
+Git-Fixture add .
+Git-Fixture -c user.name=Test -c user.email=test@example.invalid commit --quiet -m metadata-only
+Assert-BuildChanges $false 'multiple metadata-only commits' | Out-Null
+Add-Content "$fixture/ProjectSettings/ProjectSettings.asset" 'companyName: Changed'
+Git-Fixture add .
+Git-Fixture -c user.name=Test -c user.email=test@example.invalid commit --quiet -m settings
+Assert-BuildChanges $true 'real player settings change' | Out-Null
+$baseline = (& git -C $fixture rev-parse HEAD).Trim()
+Set-Content "$fixture/Assets/Scripts/Game.cs" '// new gameplay'
+Git-Fixture add .
+Git-Fixture -c user.name=Test -c user.email=test@example.invalid commit --quiet -m gameplay
+$changed = Assert-BuildChanges $true 'source change'
+$next = [ReflectionOfAmber.Scripts.Editor.GameVersionPolicy]::Next('0.9.93', '0.9.93', $changed)
+if ($next -ne '0.9.94') { throw "Gameplay change produced $next" }
+$baseline = (& git -C $fixture rev-parse HEAD).Trim()
+Set-Content "$fixture/Assets/AddressableAssetsData/Windows/addressables_content_state.bin" 'generated again'
+Git-Fixture add .
+Git-Fixture -c user.name=Test -c user.email=test@example.invalid commit --quiet -m generated-state
+Assert-BuildChanges $false 'generated artifact commit' | Out-Null
+$next = [ReflectionOfAmber.Scripts.Editor.GameVersionPolicy]::Next('0.10.93', '0.9.93', $false)
+if ($next -ne '0.10.0') { throw "Manual minor change produced $next" }
+Write-Output 'PASS: commit comparison and version-only commit regression checks'

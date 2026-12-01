@@ -37,7 +37,7 @@ namespace ReflectionOfAmber.Scripts.Editor
                 // Capture dirty state before writing build-generated files/settings.
                 var dirty = GameBuildGit.HasSourceChanges(root);
                 var version = GameVersionPolicy.Next(PlayerSettings.bundleVersion,
-                    previous?.version, previous?.commit, commit);
+                    previous?.version, GameBuildGit.HasBuildChanges(root, previous?.commit, commit));
                 var identity = new BuildIdentity { version = version, commit = commit, dirty = dirty };
                 var json = JsonUtility.ToJson(identity, true);
                 Directory.CreateDirectory(Path.GetDirectoryName(MetadataPath));
@@ -57,4 +57,3 @@ namespace ReflectionOfAmber.Scripts.Editor
 
     }
 }
-

@@ -3,7 +3,7 @@
 Ordinary Unity Build / Build And Run prepares the version automatically. The existing Demo/Full build commands are unchanged; they also pass through Unity's build callbacks.
 
 Set the version in Player Settings > Version as three non-negative numbers (major.minor.patch).
-- A new Git HEAD increments patch once; rebuilding that HEAD preserves it.
+- Patch increments only when committed content differs from the recorded build commit, excluding generated artifacts and version metadata. Rebuilding the same content preserves the version, even after one or more version-only commits.
 - Changing major or minor manually resets patch to 0 on the next build, even when HEAD changes.
 - The initial baseline is 0.9.91. Without manual edits, the first build assigns 0.9.92.
 - Failed build attempts retain the assigned identity, so retrying does not increment it again.
@@ -34,3 +34,9 @@ Run Git integration checks against a temporary repository:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File Tests/GameBuildGit.Tests.ps1
 ```
+
+## Version-only commits
+
+The build compares the recorded commit with HEAD. Changes only to GameBuildVersion.json, the bundleVersion line in ProjectSettings.asset, and known generated build artifacts do not increment patch. Other PlayerSettings lines and other project settings still count as build changes (unlike the separate dirty-label check, which excludes ProjectSettings).
+
+Example: build gameplay commit at 0.9.94, commit the generated version/state, then build again: still 0.9.94. The displayed commit updates to the actual HEAD. Manual major/minor changes still reset patch to zero. If the recorded commit is unavailable in a shallow checkout, fetch its history before building; Git reports the missing object rather than silently assigning an incorrect version.

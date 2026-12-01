@@ -5,7 +5,7 @@ namespace ReflectionOfAmber.Scripts.Editor
 {
     public static class GameVersionPolicy
     {
-        public static string Next(string current, string previous, string previousCommit, string commit)
+        public static string Next(string current, string previous, bool hasBuildChanges)
         {
             var version = Parse(current);
             if (!string.IsNullOrEmpty(previous))
@@ -14,9 +14,7 @@ namespace ReflectionOfAmber.Scripts.Editor
                 if (version[0] != last[0] || version[1] != last[1])
                     return version[0] + "." + version[1] + ".0";
             }
-            if (string.IsNullOrEmpty(commit))
-                throw new ArgumentException("Git commit is missing.");
-            if (commit != previousCommit)
+            if (hasBuildChanges)
                 version[2] = checked(version[2] + 1);
             return string.Join(".", version);
         }
