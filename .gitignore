@@ -64,3 +64,12 @@ crashlytics-build.properties
 
 /Assets/StreamingAssets/game-build-version.json
 /Assets/StreamingAssets/game-build-version.json.meta
+
+# Generated Addressables build artifacts (keep release state files with build archives)
+/Assets/AddressableAssetsData/**/addressables_content_state.bin
+/Assets/AddressableAssetsData/**/addressables_content_state.bin.meta
+/Assets/AddressableAssetsData/link.xml
+/Assets/AddressableAssetsData/link.xml.meta
+
+# Folder currently created only for generated build metadata
+/Assets/StreamingAssets.meta
