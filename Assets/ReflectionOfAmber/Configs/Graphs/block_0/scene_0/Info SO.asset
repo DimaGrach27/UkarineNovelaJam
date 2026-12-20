@@ -34,14 +34,14 @@ MonoBehaviour:
       special: []
   pages:
   - text: 12
-    highlights: 01000000
-    position: 7
+    highlights: 01000000i
+    position: 0
     offset: {x: 0, y: 0}
   - text: 13
-    highlights: 01000000
-    position: 7
+    highlights: 01000000i
+    position: 0
     offset: {x: 0, y: 0}
   - text: 14
-    highlights: 02000000
-    position: 8
+    highlights: 02000000i
+    position: 0
     offset: {x: 0, y: 0}
