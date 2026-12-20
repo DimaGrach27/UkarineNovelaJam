@@ -1,0 +1,11 @@
+{
+  "Username": "",
+  "Full": {
+    "Windows": { "DepotId": "3562421", "Build": "Builds/Full/StandaloneWindows64/win_final-cfc6f289" },
+    "MacOS": { "DepotId": "3562422", "Build": "Builds/Full/StandaloneOSX/mac_final-d88dad8a" }
+  },
+  "Demo": {
+    "Windows": { "DepotId": "", "Build": "Builds/Demo/StandaloneWindows64/win_demo_final-2d344dc1" },
+    "MacOS": { "DepotId": "", "Build": "Builds/Demo/StandaloneOSX/mac_demo_final-89a06c12" }
+  }
+}

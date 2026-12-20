@@ -43,3 +43,38 @@
 ## Перевірка змін
 
 Editor-скрипти перевірені компілятором із Unity 6000.0.45f1 та локальними збірками проєкту, окремо з GAME_DEMO і без нього. Повні збірки Player та перевірка їх запуску потребують виконання в Unity.
+
+## Локальний SteamPipe
+
+Запускайте з кореня проєкту у Windows. На цьому ПК SteamCMD встановлено локально. На іншому ПК розпакуйте [SteamCMD від Valve](https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip) у `SteamPipe/local/steamcmd/` і запустіть `steamcmd.exe +quit` для оновлення. Перший запуск скрипта створить `SteamPipe/local/settings.json` з шаблону. Уся папка `local` виключена з Git, включно із сесією SteamCMD, VDF та кешем.
+
+1. Зберіть гру через меню Build з активним профілем зі `STEAM_GAME`. Для Full використовуються `win_final` і `mac_final`, для Demo — `win_demo_final` і `mac_demo_final`. Для інших профілів змініть шлях Build у локальному JSON або передайте `-Build "шлях до папки білду"` для однієї платформи. Для macOS вкажіть папку, що містить .app. Перевірте підпис і запуск на Mac.
+2. Для Full (3562420) уже налаштовано Windows (3562421) та MacOS (3562422). Для Demo (3580180) заповніть відповідний DepotId з Demo → Steamworks Settings → SteamPipe → Depots. Username можна залишити порожнім. Пароль та Steam Guard вводьте лише в SteamCMD.
+3. Запустіть Check і перегляньте вміст папки. Для Windows до депо потрапляють усі файли та папки білду, крім службових папок Unity на будь-якій глибині з BackUpThisFolder, DontShip, DoNotShip або BurstDebugInformation у назві, PDB і steam_appid.txt. Для MacOS береться лише пакет гри. Скрипт блокує Preview та Upload для шляхів з not_steam, але не перевіряє defines усередині білду.
+
+```powershell
+.\SteamPipe\run.cmd Full Check -Platform Windows
+.\SteamPipe\run.cmd Full Preview -Platform Windows
+.\SteamPipe\run.cmd Full Upload -Platform Windows
+```
+
+Check працює офлайн і є режимом за замовчуванням. Preview запускає SteamCMD без завантаження контенту. Перегляньте результат у `SteamPipe/local/output/<AppID>/`. Upload відправляє білд у Steamworks без автоматичного призначення гілки. Перевірте Build ID на сторінці [Full](https://partner.steamgames.com/apps/builds/3562420) або [Demo](https://partner.steamgames.com/apps/builds/3580180) та виберіть потрібну гілку вручну.
+
+Для macOS замініть Windows на MacOS. Для обох депо в одному білді використайте Both після збірки обох платформ. Для демоверсії замініть Full на Demo.
+
+### Windows Full із Builds/Win
+
+Для готових папок `final/Reflections in Amber` і `profile/Reflections in Amber` доступні скорочення. Обидва використовують депо 3562421. В описі Steam-білду буде final або profile. Гілку обирайте окремо в Steamworks.
+
+```powershell
+.\SteamPipe\run.cmd FullFinal Upload
+.\SteamPipe\run.cmd FullProfile Upload
+```
+
+Еквівалент FullFinal з прямим шляхом (також підтримується абсолютний шлях у лапках) —
+
+```powershell
+.\SteamPipe\run.cmd "Builds\Win\final\Reflections in Amber" Upload -Platform Windows
+```
+
+Для перевірки замініть Upload на Check або Preview. Обидві редакції мають файл `Reflections in Amber.exe`, тому при передачі шляху першим аргументом скрипт визначає Full за назвою папки `Reflections in Amber`, а Demo за `Reflections in Amber Demo`. Для інших назв вказуйте варіант явно через `Full Check -Build "шлях"` або `Demo Check -Build "шлях"`.
