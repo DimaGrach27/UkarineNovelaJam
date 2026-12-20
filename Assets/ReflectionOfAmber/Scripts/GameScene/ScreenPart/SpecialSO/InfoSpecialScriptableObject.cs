@@ -21,7 +21,6 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart.SpecialSO
         {
             InfoDescription infoDesc = m_infoDescriptionFactory.Create();
             infoDesc.SetInfoDescription(texts, m_showCameraIcon);
-            infoDesc.ScreenPartsServiceFacade = ServiceFacade;
             
             return true;
         }

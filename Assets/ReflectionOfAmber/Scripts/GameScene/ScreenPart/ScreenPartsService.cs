@@ -39,6 +39,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
             AudioSystemService audioSystemService,
             FadeService fadeService,
             ScreenPartNextDialogButton screenPartNextDialogButton,
+            GamePlayCanvas gamePlayCanvas,
             InputService inputService
 #if ANALYTIC_ENABLED
             ,AnalyticService analyticService
@@ -73,6 +74,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
             _screenPartNextDialogButton.OnClickButton += ClickNextButton;
             _screenPartsServiceFacade.OnPlayNextPart += ForceShowNextPart;
             _screenPartsServiceFacade.OnPlayNextScene += ShowNextScene;
+            _canvas = gamePlayCanvas;
             
             m_inputService.AddListener(this);
             ShouldReceiveInput = true;
@@ -210,9 +212,28 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
 #endif
             ShowNextPart();
         }
-        
+
+        private readonly GamePlayCanvas _canvas;
+        private string _pendingScene;
+
+        private void ContinueAfterSpecial(string key)
+        {
+            if (!_canvas.IsInfoOpen)
+            {
+                ShowNextScene(key);
+                return;
+            }
+
+            // Keep the last line on screen. Its end actions and special have already run.
+            _pendingScene = key;
+            if (CurrentPart == _currentSceneSo.ScreenParts.Length && CurrentPart > 0)
+                CurrentPart--;
+            _blockClick = false;
+        }
+
         private void ShowNextScene(string key, int part = 0)
         {
+            _pendingScene = null;
             DemoAnalytics.Track("SceneTime", $"SceneTime:{CurrentScene}", DemoAnalytics.ActiveSeconds - analyticsSceneStarted,
                 new Dictionary<string, object> { { "SceneID", CurrentScene },
                     { "ActiveSeconds", DemoAnalytics.ActiveSeconds - analyticsSceneStarted } });
@@ -295,12 +316,19 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
                 SaveService.SetIntValue(_currentSceneSo.CountSetter.Type, count);
             }
 
+            // A save made before a slide was removed can point past the last line.
+            int last = _currentSceneSo.ScreenParts.Length - 1;
+            if (last >= 0 && CurrentPart > last)
+            {
+                CurrentPart = last;
+                SaveService.SavePart(last);
+            }
             ShowPart();
         }
 
         private void ShowNextPart()
         {
-            if(_blockClick 
+            if(_blockClick || _canvas.BlocksDialogueInput
                || !GameModel.IsGamePlaying 
                || _chooseWindowService.IsActive 
                || _currentPartSo == null 
@@ -309,6 +337,12 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
                 return;
             }
             
+            if (_pendingScene != null)
+            {
+                ShowNextScene(_pendingScene);
+                return;
+            }
+
             if(_currentPartSo.ActionsTypeEnd != null)
             {
                 foreach (var actionType in _currentPartSo.ActionsTypeEnd)
@@ -336,6 +370,13 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
 
         private void ForceShowNextPart()
         {
+            if (_canvas.BlocksDialogueInput) return;
+            if (_pendingScene != null)
+            {
+                ShowNextScene(_pendingScene);
+                return;
+            }
+
             if(_currentPartSo.ActionsTypeEnd != null)
             {
                 foreach (var actionType in _currentPartSo.ActionsTypeEnd)
@@ -437,7 +478,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
                         }
                     }
                 
-                    ShowNextScene(nexSceneKey);
+                    ContinueAfterSpecial(nexSceneKey);
                     break;
                 }
                 
@@ -616,7 +657,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart
                 }
             }
             
-            ShowNextScene(nexSceneKey);
+            ContinueAfterSpecial(nexSceneKey);
         }
 
         private void OnEndTyping()

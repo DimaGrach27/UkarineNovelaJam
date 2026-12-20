@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using ReflectionOfAmber.Scripts.GameScene.ScreenPart;
 using ReflectionOfAmber.Scripts.GlobalProject.Translator;
 using ReflectionOfAmber.Scripts.Input;
 using TMPro;
@@ -20,7 +19,8 @@ namespace ReflectionOfAmber.Scripts.GameScene
         [SerializeField] 
         private GameObject m_cameraIcon;
         
-        public ScreenPartsServiceFacade ScreenPartsServiceFacade { get; set; }
+        private GamePlayCanvas _canvas;
+        private bool _open;
         
         private List<string> _texts;
         private Coroutine _delayWait;
@@ -31,11 +31,10 @@ namespace ReflectionOfAmber.Scripts.GameScene
         private InputService m_inputService;
         
         [Inject]
-        public void Construct(InputService inputService, ScreenPartsServiceFacade screenPartsServiceFacade)
+        public void Construct(InputService inputService, GamePlayCanvas canvas)
         {
-            Debug.Log($"Construct: {gameObject.name}");
             m_inputService = inputService;
-            ScreenPartsServiceFacade = screenPartsServiceFacade;
+            _canvas = canvas;
         }
         
         private void Awake()
@@ -45,8 +44,19 @@ namespace ReflectionOfAmber.Scripts.GameScene
 
         public void SetInfoDescription(TranslatorKeys[] textsShow, bool showCameraIcon)
         {
+            if (textsShow == null || textsShow.Length == 0)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            if (!_open)
+            {
+                _open = true;
+                _canvas.OpenInfo();
+                m_inputService.ForceRedirectInput(this);
+            }
             m_cameraIcon.SetActive(showCameraIcon);
-            m_inputService.ForceRedirectInput(this);
             _texts = new List<string>();
             
             foreach (var textShowKey in textsShow)
@@ -65,6 +75,7 @@ namespace ReflectionOfAmber.Scripts.GameScene
         
         private void OnPointerClick()
         {
+            if (!_open) return;
             if (_isTyping)
             {
                 if(_delayWait != null)
@@ -87,9 +98,22 @@ namespace ReflectionOfAmber.Scripts.GameScene
                 return;
             }
             
-            m_inputService.RemoveForceRedirected(this);
-            ScreenPartsServiceFacade.PlatNextPart();
+            Close();
             Destroy(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            clickHelper.OnClick -= OnPointerClick;
+            Close();
+        }
+
+        private void Close()
+        {
+            if (!_open) return;
+            _open = false;
+            m_inputService.RemoveForceRedirected(this);
+            if (_canvas != null) _canvas.CloseInfo();
         }
         
         
