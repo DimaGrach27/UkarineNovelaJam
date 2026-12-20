@@ -10,7 +10,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.NoteWindowScreen.Services
     public class NoteWindowScreenPopupService : IInputListener, IDisposable
     {
         public event Action<NoteWindowScreensEnum> OnSelectWindowClick;
-        public event Action OnOpenNote;
+        public event Action<bool> OnOpenNote;
         
         private readonly NoteWindowScreenPopup _noteWindowScreenPopup;
         private readonly InputService m_inputService;
@@ -41,7 +41,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.NoteWindowScreen.Services
             
             _noteWindowScreenPopup.OnClose += CloseHandler;
             _noteWindowScreenPopup.OpenWithClose();
-            OnOpenNote?.Invoke();
+            OnOpenNote?.Invoke(true);
             DemoAnalytics.Track("NotebookOpened");
 
             m_inputService.ForceRedirectInput(this);
@@ -64,6 +64,8 @@ namespace ReflectionOfAmber.Scripts.GameScene.NoteWindowScreen.Services
         {
             if(callKeyType != CallKeyType.NOTE_BOOKE_WITHOUT_EXIT) return;
             _noteWindowScreenPopup.OpenWithoutCanClose();
+            OnOpenNote?.Invoke(false);
+            
             m_inputService.ForceBlockInput(true);
         }
 #endif

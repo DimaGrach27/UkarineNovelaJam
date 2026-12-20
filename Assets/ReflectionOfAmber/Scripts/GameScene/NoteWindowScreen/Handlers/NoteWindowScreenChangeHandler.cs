@@ -30,10 +30,13 @@ namespace ReflectionOfAmber.Scripts.GameScene.NoteWindowScreen.Handlers
             m_NoteWindowScreenPopupService.OnOpenNote += OnOpenNoteHandler;
         }
 
-        private void OnOpenNoteHandler()
+        private void OnOpenNoteHandler(bool canClose)
         {
             CloseAllWindow();
-            OnSelectWindowHandler(NoteWindowScreensEnum.MAIN_SCREEN);
+            if (canClose)
+            {
+                OnSelectWindowHandler(NoteWindowScreensEnum.MAIN_SCREEN);
+            }
         }
         
         private void CloseAllWindow()
