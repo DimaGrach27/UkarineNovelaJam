@@ -985,6 +985,7 @@ GameObject:
   - component: {fileID: 175210688}
   - component: {fileID: 175210690}
   - component: {fileID: 175210691}
+  - component: {fileID: 175210692}
   m_Layer: 5
   m_Name: Camera action
   m_TagString: Untagged
@@ -992,6 +993,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &175210692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 175210685}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ed798e2ade767646b4941f4e28f6f4a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  id: 1
 --- !u!224 &175210686
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4971,6 +4985,7 @@ GameObject:
   - component: {fileID: 1415708339}
   - component: {fileID: 1415708341}
   - component: {fileID: 1415708342}
+  - component: {fileID: 1415708343}
   m_Layer: 5
   m_Name: ChapterNotesButton
   m_TagString: Untagged
@@ -4978,6 +4993,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1415708343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1415708335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ed798e2ade767646b4941f4e28f6f4a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  id: 3
 --- !u!224 &1415708336
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5644,6 +5672,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1529839395}
   - component: {fileID: 1529839397}
+  - component: {fileID: 1529839398}
   m_Layer: 5
   m_Name: Health
   m_TagString: Untagged
@@ -5651,6 +5680,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1529839398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1529839394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ed798e2ade767646b4941f4e28f6f4a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  id: 2
 --- !u!224 &1529839395
 RectTransform:
   m_ObjectHideFlags: 0

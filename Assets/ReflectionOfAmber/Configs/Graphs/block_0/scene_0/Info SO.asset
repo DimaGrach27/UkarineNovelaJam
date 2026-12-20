@@ -32,5 +32,16 @@ MonoBehaviour:
     specialDependent:
       enable: 0
       special: []
-  texts: 0c0000000d0000000e000000
-  m_showCameraIcon: 1
+  pages:
+  - text: 12
+    highlights: 01000000
+    position: 7
+    offset: {x: 0, y: 0}
+  - text: 13
+    highlights: 01000000
+    position: 7
+    offset: {x: 0, y: 0}
+  - text: 14
+    highlights: 02000000
+    position: 8
+    offset: {x: 0, y: 0}

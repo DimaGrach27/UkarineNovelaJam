@@ -136,7 +136,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.NoteWindow
 
                 
                 InfoDescription infoDesc = m_infoDescriptionFactory.Create();
-                infoDesc.SetInfoDescription(texts, false);
+                infoDesc.SetInfoDescription(texts);
 
                 IsTutorWasShow = true;
             }

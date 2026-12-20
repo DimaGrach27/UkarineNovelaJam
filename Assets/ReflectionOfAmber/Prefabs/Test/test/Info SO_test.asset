@@ -31,5 +31,4 @@ MonoBehaviour:
     specialDependent:
       enable: 0
       special: []
-  texts: 
-  infoDescription: {fileID: 0}
+  pages: []

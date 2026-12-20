@@ -1,5 +1,4 @@
-﻿using ReflectionOfAmber.Scripts.GlobalProject.Translator;
-using UnityEngine;
+﻿using UnityEngine;
 using Zenject;
 
 namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart.SpecialSO
@@ -11,8 +10,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart.SpecialSO
     
     public class InfoSpecialScriptableObject : SpecialScriptableObjectBase
     {
-        [SerializeField] private TranslatorKeys[] texts;
-        [SerializeField] private bool m_showCameraIcon;
+        [SerializeField] private InfoPage[] pages;
         
         [Inject] 
         private InfoDescription.Factory m_infoDescriptionFactory;
@@ -20,7 +18,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.ScreenPart.SpecialSO
         public override bool Check()
         {
             InfoDescription infoDesc = m_infoDescriptionFactory.Create();
-            infoDesc.SetInfoDescription(texts, m_showCameraIcon);
+            infoDesc.SetInfoDescription(pages);
             
             return true;
         }

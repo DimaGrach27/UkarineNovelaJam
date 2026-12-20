@@ -37,6 +37,7 @@ namespace ReflectionOfAmber.Scripts.GameScene.Installers
         
         private void GamePlayCanvasInstallers()
         {
+            Container.Bind<UIHighlightService>().AsSingle();
             Container.Bind<GamePlayCanvas>().FromInstance(gamePlayCanvas).AsSingle().NonLazy();
             Container.Bind<ScreenPartNextDialogButton>().FromInstance(screenPartNextDialogButton).AsSingle().NonLazy();
             Container.Bind<UiClickHandler>().FromInstance(uiClickHandler).AsSingle().NonLazy();
