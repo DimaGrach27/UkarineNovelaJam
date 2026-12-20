@@ -73,3 +73,6 @@ crashlytics-build.properties
 
 # Folder currently created only for generated build metadata
 /Assets/StreamingAssets.meta
+
+# Local SteamPipe settings, SteamCMD session and build cache
+/SteamPipe/local/
